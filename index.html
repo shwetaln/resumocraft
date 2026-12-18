@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resumo – Free ATS resume builder, no signup</title>
+<meta name="description" content="Build an ATS-friendly resume in 5 minutes. No signup. Your data never leaves your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Serif+4:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--ink:#1d2433;--mute:#667085;--line:#d9d5cb;--panel:#fff;--accent:#1f4fd8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;background:var(--ink);color:#fff}
+header.top h1{font:800 20px 'Bricolage Grotesque',sans-serif;margin:0;margin-right:auto;letter-spacing:-.3px}
+header.top small{color:#aab3c5;font-size:12px}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 12px;border-radius:6px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+header.top .btn{background:transparent;color:#fff;border-color:#4a5468}
+header.top .btn.primary{background:var(--accent);border-color:var(--accent)}
+.app{display:grid;grid-template-columns:minmax(340px,440px) 1fr;gap:20px;padding:20px;align-items:start}
+.editor{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;max-height:calc(100vh - 100px);overflow:auto}
+.editor h2{font:700 16px 'Bricolage Grotesque',sans-serif;margin:20px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.editor h2:first-child{margin-top:0;border:0;padding:0}
+label{display:block;font-size:12px;color:var(--mute);margin:8px 0 2px}
+input[type=text],input[type=email],textarea,select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{border:1px solid var(--line);border-radius:6px;padding:10px;margin:8px 0;background:#faf9f6}
+.item .tools{display:flex;gap:6px;justify-content:flex-end;margin-bottom:2px}
+.item .tools button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:12px}
+.item .tools button:hover{color:#b42318}
+.opts{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.opts>div{flex:1;min-width:110px}
+.opts input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff}
+.stage{overflow:auto}
+.sheet-wrap{transform-origin:top left}
+.sheet{width:210mm;min-height:297mm;background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.12);padding:16mm 15mm;color:#222}
+/* Templates */
+.sheet h1{margin:0}.sheet p{margin:0}.sheet ul{margin:3px 0 0;padding-left:18px}.sheet li{margin:1px 0}
+.sec{margin-top:14px}
+.entry{margin-top:8px}
+.entry .hd{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.entry .sub{color:#555}
+.date{font-weight:400;color:#555;white-space:nowrap}
+.t-classic{font-family:'Source Serif 4',Georgia,serif;font-size:10.5pt;line-height:1.4}
+.t-classic .name{font-size:24pt;font-weight:600;text-align:center}
+.t-classic .title{text-align:center}
+.t-classic .contact{text-align:center;color:#444;margin-top:2px}
+.t-classic .sec h3{font-size:11pt;margin:0 0 4px;border-bottom:1.5px solid var(--accent);color:var(--accent);padding-bottom:2px;letter-spacing:.5px}
+.t-modern{font-family:Inter,Arial,sans-serif;font-size:10pt;line-height:1.45}
+.t-modern .headbar{background:var(--accent);color:#fff;margin:-16mm -15mm 0;padding:12mm 15mm 8mm}
+.t-modern .name{font:800 25pt 'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.5px}
+.t-modern .contact{opacity:.9;margin-top:3px}
+.t-modern .sec h3{font-size:10pt;margin:0 0 4px;color:var(--accent);font-weight:700;border-left:4px solid var(--accent);padding-left:7px}
+.skills span{display:inline-block;margin:0 6px 3px 0}
+.t-modern .skills span{background:#eef1f8;padding:1px 8px;border-radius:3px}
+.t-classic .skills span:not(:last-child)::after{content:","}
+.empty{color:#999;font-style:italic}
+@media(max-width:900px){.app{grid-template-columns:1fr}.editor{max-height:none}.stage{display:none}.stage.show{display:block}.editor.hide{display:none}}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  header.top,.editor{display:none!important}
+  .app{display:block;padding:0}
+  .stage{display:block!important;overflow:visible}
+  .sheet-wrap{transform:none!important;width:auto!important;height:auto!important}
+  .sheet{box-shadow:none;min-height:0}
+  .t-modern .headbar,.t-modern .skills span{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Resumo</h1>
+  <small>Your data stays in this browser</small>
+  <button class="btn" id="toggle">Preview</button>
+  <button class="btn" id="export">Save backup</button>
+  <button class="btn" id="import">Load backup</button>
+  <button class="btn" id="sample">Sample</button>
+  <button class="btn primary" id="print">Download PDF</button>
+  <input type="file" id="file" accept=".json" hidden>
+</header>
+
+<main class="app">
+  <section class="editor" id="editor"></section>
+  <section class="stage" id="stage"><div class="sheet-wrap" id="wrap"><div class="sheet" id="sheet"></div></div></section>
+</main>
+
+<script>
+const KEY='biodata-press-v1';
+const SAMPLE={
+  tpl:'classic',accent:'#1f4fd8',
+  name:'Aarav Deshmukh',title:'Frontend Developer',email:'aarav@example.com',phone:'+91 98765 43210',location:'Pune, India',link:'github.com/aarav',
+  summary:'Frontend developer with 2 years of experience building fast, accessible web apps in React. Cut page load time by 40% at my current role.',
+  exp:[{role:'Frontend Developer',org:'Nimbus Tech',dates:'Jun 2023 – Present',pts:'Built a reusable component library used by 6 teams\nReduced bundle size by 35% with code splitting\nMentored 2 interns'}],
+  edu:[{role:'B.E. Computer Engineering',org:'Savitribai Phule Pune University',dates:'2019 – 2023',pts:'CGPA 8.4/10'}],
+  proj:[{role:'ResumeKit',org:'React, Tailwind',dates:'2024',pts:'Open-source resume builder with 1,200 GitHub stars'}],
+  skills:'React, JavaScript, TypeScript, HTML, CSS, Git, Figma'
+};
+const BLANK={tpl:'classic',accent:'#1f4fd8',name:'',title:'',email:'',phone:'',location:'',link:'',summary:'',exp:[],edu:[],proj:[],skills:''};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||structuredClone(BLANK)}catch(e){S=structuredClone(BLANK)}
+S={...BLANK,...S};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const SECTIONS=[['exp','Experience','Role','Company'],['edu','Education','Degree','College'],['proj','Projects','Project','Tech used']];
+
+function field(label,path,type='text',area){
+  const v=esc(path.split('.').reduce((o,k)=>o[k],S));
+  return `<label>${label}</label>`+(area?`<textarea data-p="${path}">${v}</textarea>`:`<input type="${type}" data-p="${path}" value="${v}">`);
+}
+function renderEditor(){
+  let h=`<h2>Look</h2><div class="opts">
+    <div><label>Template</label><select data-p="tpl"><option value="classic">Classic</option><option value="modern">Modern</option></select></div>
+    <div><label>Accent colour</label><input type="color" data-p="accent" value="${S.accent}"></div></div>
+  <h2>Basics</h2>
+  <div class="row"><div>${field('Full name','name')}</div><div>${field('Job title','title')}</div></div>
+  <div class="row"><div>${field('Email','email','email')}</div><div>${field('Phone','phone')}</div></div>
+  <div class="row"><div>${field('Location','location')}</div><div>${field('Link (GitHub / LinkedIn)','link')}</div></div>
+  <h2>Summary</h2>${field('Two or three lines about you','summary','text',1)}`;
+  for(const [k,t,a,b] of SECTIONS){
+    h+=`<h2>${t}</h2>`;
+    S[k].forEach((it,i)=>{
+      h+=`<div class="item"><div class="tools"><button data-up="${k}:${i}">Up</button><button data-down="${k}:${i}">Down</button><button data-del="${k}:${i}">Remove</button></div>
+      <div class="row"><div>${field(a,`${k}.${i}.role`)}</div><div>${field(b,`${k}.${i}.org`)}</div></div>
+      ${field('Dates',`${k}.${i}.dates`)}${field('Details (one point per line)',`${k}.${i}.pts`,'text',1)}</div>`;
+    });
+    h+=`<button class="btn" data-add="${k}">Add ${t.toLowerCase()}</button>`;
+  }
+  h+=`<h2>Skills</h2>${field('Separate with commas','skills','text',1)}`;
+  $('editor').innerHTML=h;
+  $('editor').querySelector('[data-p="tpl"]').value=S.tpl;
+}
+
+function entries(list){
+  return list.map(e=>`<div class="entry"><div class="hd"><span>${esc(e.role)}</span><span class="date">${esc(e.dates)}</span></div>
+    ${e.org?`<div class="sub">${esc(e.org)}</div>`:''}
+    ${e.pts?`<ul>${e.pts.split('\n').filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('');
+}
+function renderPreview(){
+  const contact=[S.email,S.phone,S.location,S.link].filter(Boolean).map(esc).join(' | ');
+  const head=`<div class="name">${esc(S.name)||'<span class="empty">Your name</span>'}</div>
+    ${S.title?`<div class="title">${esc(S.title)}</div>`:''}<div class="contact">${contact}</div>`;
+  const sec=(t,body)=>body?`<div class="sec"><h3>${t}</h3>${body}</div>`:'';
+  const sk=S.skills.split(',').map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  const body=sec('SUMMARY',S.summary&&`<p>${esc(S.summary)}</p>`)+sec('EXPERIENCE',entries(S.exp))+sec('PROJECTS',entries(S.proj))+sec('EDUCATION',entries(S.edu))+sec('SKILLS',sk&&`<div class="skills">${sk}</div>`);
+  const sheet=$('sheet');
+  sheet.className='sheet t-'+S.tpl;
+  sheet.style.setProperty('--accent',S.accent);
+  sheet.innerHTML=S.tpl==='modern'?`<div class="headbar">${head}</div>${body}`:head+body;
+  fit();
+}
+function fit(){
+  const st=$('stage'),w=$('wrap'),sh=$('sheet');
+  if(matchMedia('print').matches)return;
+  const sc=Math.min(1,(st.clientWidth-4)/sh.offsetWidth);
+  w.style.transform=`scale(${sc})`;
+  w.style.width=sh.offsetWidth*sc+'px';
+  w.style.height=sh.offsetHeight*sc+'px';
+  sh.style.transformOrigin='top left';
+  w.style.transform='none';
+  sh.style.transform=`scale(${sc})`;
+}
+function setPath(p,v){
+  const k=p.split('.');let o=S;
+  while(k.length>1)o=o[k.shift()];
+  o[k[0]]=v;
+}
+const ed=$('editor');
+ed.addEventListener('input',e=>{
+  const p=e.target.dataset.p;if(!p)return;
+  setPath(p,e.target.value);save();renderPreview();
+});
+ed.addEventListener('click',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.add){S[d.add].push({role:'',org:'',dates:'',pts:''})}
+  else if(d.del){const[k,i]=d.del.split(':');if(confirm('Remove this entry?'))S[k].splice(+i,1);else return}
+  else if(d.up||d.down){const[k,i]=(d.up||d.down).split(':'),n=+i+(d.up?-1:1),a=S[k];
+    if(n<0||n>=a.length)return;[a[i],a[n]]=[a[n],a[i]]}
+  else return;
+  save();renderEditor();renderPreview();
+});
+$('print').onclick=()=>{
+  const old=document.title;document.title=(S.name||'Resume').replace(/\s+/g,'_')+'_Resume';
+  window.print();document.title=old;
+};
+$('export').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
+  a.download='resume-backup.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{S={...BLANK,...JSON.parse(r.result)};save();renderEditor();renderPreview()}catch(x){alert('This file is not a valid backup.')}};
+  r.readAsText(f);e.target.value='';
+};
+$('sample').onclick=()=>{if(confirm('Replace your current resume with the sample?')){S=structuredClone(SAMPLE);save();renderEditor();renderPreview()}};
+$('toggle').onclick=()=>{
+  const show=$('stage').classList.toggle('show');
+  $('editor').classList.toggle('hide',show);
+  $('toggle').textContent=show?'Edit':'Preview';
+  fit();
+};
+addEventListener('resize',fit);
+if(!S.name&&!S.exp.length&&!localStorage.getItem(KEY))S=structuredClone(SAMPLE);
+renderEditor();renderPreview();
+</script>
+</body>
+</html>
